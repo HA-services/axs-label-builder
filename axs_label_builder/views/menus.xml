@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_labels_root" name="Labels" sequence="85" web_icon="axs_label_builder,static/description/icon.png"/>
+    <menuitem id="menu_print_product_labels" name="Product Labels" parent="menu_labels_root" sequence="10"
+              action="action_print_product_labels"/>
+    <menuitem id="menu_print_partner_labels" name="Contact Labels" parent="menu_labels_root" sequence="20"
+              action="action_print_partner_labels"/>
+    <menuitem id="menu_labels_config" name="Configuration" parent="menu_labels_root" sequence="90"
+              groups="group_label_manager"/>
+    <menuitem id="menu_label_templates" name="Label Templates" parent="menu_labels_config" sequence="10"
+              action="action_label_template"/>
+    <menuitem id="menu_template_import" name="Import Template" parent="menu_labels_config" sequence="20"
+              action="action_template_import"/>
+    <menuitem id="menu_label_settings" name="Settings" parent="menu_labels_config" sequence="30"
+              action="action_label_settings" groups="base.group_system"/>
+</odoo>

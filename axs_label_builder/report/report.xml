@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_label" model="ir.actions.report">
+        <field name="name">Labels</field>
+        <field name="model">axb.label.print</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">axs_label_builder.report_label</field>
+        <field name="report_file">axs_label_builder.report_label</field>
+        <field name="print_report_name">'Labels'</field>
+    </record>
+
+    <template id="label_style">
+        <style>
+            .axb-pages { margin: 0; padding: 0; }
+            .axb-page { position: relative; overflow: hidden; margin: 0; padding: 0; background: #ffffff; }
+            .axb-page + .axb-page { page-break-before: always; }
+            .axb-label { position: absolute; overflow: hidden; color: #000000; line-height: 1.15; }
+            .axb-el { position: absolute; overflow: hidden; box-sizing: border-box; -webkit-transform-origin: 50% 50%; transform-origin: 50% 50%; }
+            .axb-el > img.axb-img { display: block; width: 100%; height: 100%; }
+            .axb-t { display: table; width: 100%; height: 100%; table-layout: fixed; }
+            .axb-tc { display: table-cell; word-wrap: break-word; overflow-wrap: break-word; }
+            .axb-pic { display: table-cell; vertical-align: middle; text-align: center; }
+            .axb-pic img { max-width: 100%; max-height: 100%; }
+            .axb-preview { background: #e5e7eb; padding: 12px; overflow: auto; max-height: 70vh; }
+            .axb-preview .axb-page { margin: 0 auto 12px auto; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+            .axb-preview .axb-page + .axb-page { page-break-before: auto; }
+        </style>
+    </template>
+
+    <template id="label_element">
+        <div class="axb-el" t-att-style="el['style']">
+            <t t-if="el.get('image')">
+                <div class="axb-t"><div class="axb-pic"><img t-if="el['src']" t-att-src="el['src']" alt=""/></div></div>
+            </t>
+            <t t-elif="el['src']"><img class="axb-img" t-att-src="el['src']" alt=""/></t>
+            <t t-elif="el['html'] is not None">
+                <div class="axb-t"><div class="axb-tc" t-att-style="el['inner']"><t t-out="el['html']"/></div></div>
+            </t>
+        </div>
+    </template>
+
+    <template id="label_body">
+        <div class="axb-label" t-att-style="label['style']">
+            <t t-foreach="label['elements']" t-as="el"><t t-call="axs_label_builder.label_element"/></t>
+        </div>
+    </template>
+
+    <template id="label_single">
+        <t t-call="axs_label_builder.label_style"/>
+        <div class="axb-preview">
+            <div class="axb-page" t-attf-style="width: #{'%.2f' % width}mm; height: #{'%.2f' % height}mm; zoom: 2;">
+                <t t-call="axs_label_builder.label_body"/>
+            </div>
+        </div>
+    </template>
+
+    <template id="label_pages">
+        <t t-call="axs_label_builder.label_style"/>
+        <div t-att-class="'axb-pages axb-preview' if preview else 'axb-pages'">
+            <div t-foreach="pages" t-as="page" class="axb-page"
+                 t-att-style="page['style'] + (' zoom: %s;' % scale if preview and scale and scale != 1 else '')">
+                <t t-foreach="page['labels']" t-as="label"><t t-call="axs_label_builder.label_body"/></t>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_label">
+        <t t-set="full_width" t-value="True"/>
+        <t t-call="web.html_container">
+            <style>
+                html, body { margin: 0 !important; padding: 0 !important; }
+                body, .container, .container-fluid, main, #wrapwrap { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+            </style>
+            <t t-foreach="docs" t-as="doc">
+                <div class="article" t-att-data-oe-model="doc._name" t-att-data-oe-id="doc.id">
+                    <style>
+                        html, body { margin: 0 !important; padding: 0 !important; }
+                        body, .container, .container-fluid, .article { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+                    </style>
+                    <t t-set="pages" t-value="doc._axb_pages()"/>
+                    <t t-set="preview" t-value="False"/>
+                    <t t-set="scale" t-value="1"/>
+                    <t t-call="axs_label_builder.label_pages"/>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

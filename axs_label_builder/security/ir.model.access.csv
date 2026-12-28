@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_template_user,label template user,model_axb_label_template,base.group_user,1,0,0,0
+access_template_manager,label template manager,model_axb_label_template,group_label_manager,1,1,1,1
+access_element_user,label element user,model_axb_label_element,base.group_user,1,0,0,0
+access_element_manager,label element manager,model_axb_label_element,group_label_manager,1,1,1,1
+access_print_user,print labels user,model_axb_label_print,base.group_user,1,1,1,1
+access_print_line_user,print labels line user,model_axb_label_print_line,base.group_user,1,1,1,1
+access_import_manager,import template manager,model_axb_template_import,group_label_manager,1,1,1,1
