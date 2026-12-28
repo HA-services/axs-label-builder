@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_template_user,label template user,axb.label.template,base.group_user,r,
+access_template_manager,label template manager,axb.label.template,group_label_manager,crud,
+access_element_user,label element user,axb.label.element,base.group_user,r,
+access_element_manager,label element manager,axb.label.element,group_label_manager,crud,
+access_print_user,print labels user,axb.label.print,base.group_user,crud,
+access_print_line_user,print labels line user,axb.label.print.line,base.group_user,crud,
+access_import_manager,import template manager,axb.template.import,group_label_manager,crud,
+rule_label_template_company,Label templates: allowed companies,axb.label.template,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
