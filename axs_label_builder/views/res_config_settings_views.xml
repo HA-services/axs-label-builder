@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.axb.labels</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Labels" string="Labels" name="axs_label_builder" groups="axs_label_builder.group_label_manager">
+                    <block title="Printing" name="axb_printing">
+                        <setting id="axb_replace_wizard" string="Replace Standard Print Labels"
+                                 help="The Print Labels button of products opens the Label Builder.">
+                            <field name="axb_replace_wizard"/>
+                        </setting>
+                        <setting id="axb_default_pricelist" string="Default Label Pricelist"
+                                 help="Proposed when printing product labels. Empty: the sales price.">
+                            <field name="axb_default_pricelist_id"/>
+                        </setting>
+                        <setting id="axb_templates" string="Label Templates" help="Create and design label templates.">
+                            <button name="action_axb_templates" type="object" string="Label Templates"
+                                    icon="oi-arrow-right" class="btn-link"/>
+                        </setting>
+                    </block>
+                    <block title="Preview Data" name="axb_preview">
+                        <setting id="axb_preview_product" string="Preview Product"
+                                 help="Shown in template previews and the designer. A product with a barcode and a price is best.">
+                            <field name="axb_preview_product_id"/>
+                        </setting>
+                        <setting id="axb_preview_partner" string="Preview Contact" help="Shown in previews of contact labels.">
+                            <field name="axb_preview_partner_id"/>
+                        </setting>
+                        <setting id="axb_preview_pricelists" string="Preview Pricelists"
+                                 help="Prices and promotion prices shown in previews.">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label for="axb_preview_pricelist_id" class="col-lg-4 o_light_label"/>
+                                    <field name="axb_preview_pricelist_id"/>
+                                </div>
+                                <div class="row">
+                                    <label for="axb_preview_promo_pricelist_id" string="Promotion" class="col-lg-4 o_light_label"/>
+                                    <field name="axb_preview_promo_pricelist_id"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_label_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'axs_label_builder', 'bin_size': False}</field>
+    </record>
+</odoo>
