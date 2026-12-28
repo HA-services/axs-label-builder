@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="axs_label_builder.Designer">
+        <div class="o_axb_designer d-flex flex-column h-100">
+            <div t-if="this.state.loading and !this.state.data" class="o_axb_loading d-flex align-items-center justify-content-center flex-grow-1 text-muted">
+                <i class="fa fa-circle-o-notch fa-spin me-2" role="img" aria-label="Loading"/> Loading the template
+            </div>
+            <t t-if="this.state.data">
+                <div class="o_axb_toolbar d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom">
+                    <button class="btn btn-link px-1" t-on-click="(ev) => this.backToTemplate(ev)" title="Back to the template">
+                        <i class="fa fa-arrow-left me-1" role="img" aria-label="Back"/>
+                    </button>
+                    <span class="fw-bold fs-5 me-2 o_axb_title" t-out="this.state.data.name"/>
+                    <span class="text-muted small me-3"><t t-out="this.state.data.width"/> x <t t-out="this.state.data.height"/> mm</span>
+                    <div class="btn-group btn-group-sm o_axb_add" role="group" t-if="this.state.data.can_write">
+                        <t t-foreach="this.state.data.selections.kind" t-as="kind" t-key="kind[0]">
+                            <button t-if="kind[0] !== 'address' or this.state.data.label_type === 'partner'"
+                                    class="btn btn-secondary" t-att-data-kind="kind[0]"
+                                    t-on-click="() => this.addElement(kind[0])" t-out="kind[1]"/>
+                        </t>
+                    </div>
+                    <div class="ms-auto d-flex align-items-center gap-2">
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-secondary" t-on-click="() => this.setZoom(-0.5)" title="Zoom out">-</button>
+                            <span class="btn btn-light disabled o_axb_zoom" t-out="this.zoomLabel()"/>
+                            <button class="btn btn-secondary" t-on-click="() => this.setZoom(0.5)" title="Zoom in">+</button>
+                        </div>
+                        <button class="btn btn-sm" t-att-class="this.state.grid ? 'btn-secondary active' : 'btn-secondary'"
+                                t-on-click="(ev) => this.toggleGrid(ev)" title="Show or hide the 5 mm grid">Grid</button>
+                        <span t-if="this.state.dirty" class="badge text-bg-warning o_axb_unsaved">Unsaved changes</span>
+                        <button t-if="this.state.dirty" class="btn btn-sm btn-secondary" t-on-click="(ev) => this.discard(ev)">Discard</button>
+                        <button t-if="this.state.data.can_write" class="btn btn-sm btn-primary o_axb_save"
+                                t-att-disabled="this.state.saving or !this.state.dirty" t-on-click="(ev) => this.save(ev)">
+                            <i t-if="this.state.saving" class="fa fa-circle-o-notch fa-spin me-1" role="img" aria-label="Saving"/>Save
+                        </button>
+                    </div>
+                </div>
+                <div class="d-flex flex-grow-1 o_axb_body">
+                    <div class="o_axb_stage flex-grow-1 p-4" tabindex="0" t-on-keydown="(ev) => this.onKeyDown(ev)">
+                        <div class="o_axb_canvas position-relative shadow-sm" t-att-style="this.labelStyle()"
+                             t-on-pointerdown="(ev) => this.onCanvasClick(ev)">
+                            <t t-foreach="this.state.elements" t-as="el" t-key="el.key">
+                                <div class="o_axb_el" t-att-data-key="el.key" t-att-data-kind="el.kind"
+                                     t-att-class="el.key === this.state.selected ? 'o_axb_selected' : ''"
+                                     t-att-style="this.elementStyle(el)"
+                                     t-att-title="this.elementTitle(el) or this.kindLabel(el.kind)"
+                                     t-on-pointerdown="(ev) => this.dragStart(ev, el, 'move')">
+                                    <t t-set="shown" t-value="this.previewOf(el)"/>
+                                    <img t-if="shown.src and (el.kind === 'image' or el.kind === 'logo')" class="o_axb_pic" t-att-src="shown.src" alt="" draggable="false"/>
+                                    <img t-elif="shown.src" class="o_axb_code" t-att-src="shown.src" alt="" draggable="false"/>
+                                    <div t-elif="this.isText(el)" class="o_axb_t"><div class="o_axb_tc" t-att-style="this.cellStyle(el)" t-out="shown.html"/></div>
+                                    <div t-elif="el.kind !== 'line' and el.kind !== 'box'" class="o_axb_empty" t-out="this.kindLabel(el.kind)"/>
+                                    <span t-if="el.key === this.state.selected and this.state.data.can_write" class="o_axb_handle"
+                                          title="Drag to resize"
+                                          t-on-pointerdown="(ev) => this.dragStart(ev, el, 'resize')"/>
+                                </div>
+                            </t>
+                        </div>
+                        <div t-if="!this.state.elements.length" class="text-muted mt-3 o_axb_hint">
+                            Add an element with the buttons above, then drag it into place.
+                        </div>
+                        <div class="text-muted small mt-3">
+                            Drag to move, drag the corner to resize. Arrow keys move by 0.5 mm, with Shift by 5 mm,
+                            with Alt by 0.1 mm. Delete removes the selected element.
+                        </div>
+                    </div>
+                    <div class="o_axb_panel border-start p-3">
+                        <t t-set="el" t-value="this.currentEl"/>
+                        <div t-if="!el" class="text-muted">Select an element to edit it.</div>
+                        <t t-if="el">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge text-bg-primary me-2" t-out="this.kindLabel(el.kind)"/>
+                                <div class="ms-auto btn-group btn-group-sm" t-if="this.state.data.can_write">
+                                    <button class="btn btn-secondary" t-on-click="() => this.moveLayer(-1)" title="Send backward"><i class="fa fa-arrow-down" role="img" aria-label="Send backward"/></button>
+                                    <button class="btn btn-secondary" t-on-click="() => this.moveLayer(1)" title="Bring forward"><i class="fa fa-arrow-up" role="img" aria-label="Bring forward"/></button>
+                                    <button class="btn btn-secondary o_axb_duplicate" t-on-click="(ev) => this.duplicateSelected(ev)" title="Duplicate"><i class="fa fa-clone" role="img" aria-label="Duplicate"/></button>
+                                    <button class="btn btn-danger o_axb_delete" t-on-click="(ev) => this.removeSelected(ev)" title="Delete"><i class="fa fa-trash" role="img" aria-label="Delete"/></button>
+                                </div>
+                            </div>
+                            <label class="o_axb_label">Description</label>
+                            <input class="form-control form-control-sm mb-2" name="name" t-att-value="el.name" t-on-change="(ev) => this.onInput('name', ev)"/>
+
+                            <t t-if="['field', 'barcode', 'qr', 'image'].includes(el.kind)">
+                                <label class="o_axb_label">Field</label>
+                                <select class="form-select form-select-sm mb-1" name="field_path" t-on-change="(ev) => this.onInput('field_path', ev)">
+                                    <option value="" t-att-selected="!el.field_path">None</option>
+                                    <t t-foreach="this.fieldOptions(el)" t-as="option" t-key="option[0]">
+                                        <option t-att-value="option[0]" t-att-selected="option[0] === el.field_path" t-out="option[1]"/>
+                                    </t>
+                                </select>
+                                <input class="form-control form-control-sm mb-2" name="field_path_text" placeholder="categ_id.name"
+                                       t-att-value="el.field_path" t-on-change="(ev) => this.onInput('field_path', ev)"
+                                       title="Technical name; follow relations with a dot"/>
+                            </t>
+                            <t t-if="['text', 'barcode', 'qr'].includes(el.kind)">
+                                <label class="o_axb_label" t-if="el.kind === 'text'">Text</label>
+                                <label class="o_axb_label" t-else="">Fixed value (replaces the field)</label>
+                                <textarea class="form-control form-control-sm mb-2" name="text" rows="2" t-att-value="el.text"
+                                          placeholder="Ref. {{ default_code }}" t-on-change="(ev) => this.onInput('text', ev)"/>
+                            </t>
+                            <t t-if="['field', 'text', 'price', 'date'].includes(el.kind)">
+                                <div class="row g-2 mb-2">
+                                    <div class="col"><label class="o_axb_label">Prefix</label><input class="form-control form-control-sm" name="prefix" t-att-value="el.prefix" t-on-change="(ev) => this.onInput('prefix', ev)"/></div>
+                                    <div class="col"><label class="o_axb_label">Suffix</label><input class="form-control form-control-sm" name="suffix" t-att-value="el.suffix" t-on-change="(ev) => this.onInput('suffix', ev)"/></div>
+                                </div>
+                            </t>
+                            <t t-if="el.kind === 'price'">
+                                <label class="o_axb_label">Price</label>
+                                <select class="form-select form-select-sm mb-1" name="price_type" t-on-change="(ev) => this.onInput('price_type', ev)">
+                                    <t t-foreach="this.state.data.selections.price_type" t-as="option" t-key="option[0]">
+                                        <option t-att-value="option[0]" t-att-selected="option[0] === el.price_type" t-out="option[1]"/>
+                                    </t>
+                                </select>
+                                <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="show_currency" t-att-checked="el.show_currency" t-on-change="(ev) => this.onCheck('show_currency', ev)"/><label class="form-check-label">Currency symbol</label></div>
+                            </t>
+                            <t t-if="el.kind === 'barcode'">
+                                <label class="o_axb_label">Barcode type</label>
+                                <select class="form-select form-select-sm mb-1" name="barcode_type" t-on-change="(ev) => this.onInput('barcode_type', ev)">
+                                    <t t-foreach="this.state.data.selections.barcode_type" t-as="option" t-key="option[0]">
+                                        <option t-att-value="option[0]" t-att-selected="option[0] === el.barcode_type" t-out="option[1]"/>
+                                    </t>
+                                </select>
+                                <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="barcode_text" t-att-checked="el.barcode_text" t-on-change="(ev) => this.onCheck('barcode_text', ev)"/><label class="form-check-label">Print digits</label></div>
+                            </t>
+
+                            <div class="o_axb_section">Position and size (mm)</div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6"><label class="o_axb_label">Left</label><input class="form-control form-control-sm" name="pos_x" type="number" step="0.5" t-att-value="el.pos_x" t-on-change="(ev) => this.onNumber('pos_x', ev)"/></div>
+                                <div class="col-6"><label class="o_axb_label">Top</label><input class="form-control form-control-sm" name="pos_y" type="number" step="0.5" t-att-value="el.pos_y" t-on-change="(ev) => this.onNumber('pos_y', ev)"/></div>
+                                <div class="col-6"><label class="o_axb_label">Width</label><input class="form-control form-control-sm" name="width" type="number" step="0.5" min="0.1" t-att-value="el.width" t-on-change="(ev) => this.onNumber('width', ev)"/></div>
+                                <div class="col-6"><label class="o_axb_label">Height</label><input class="form-control form-control-sm" name="height" type="number" step="0.5" min="0.1" t-att-value="el.height" t-on-change="(ev) => this.onNumber('height', ev)"/></div>
+                            </div>
+                            <label class="o_axb_label">Rotation</label>
+                            <select class="form-select form-select-sm mb-2" name="rotation" t-on-change="(ev) => this.onInput('rotation', ev)">
+                                <t t-foreach="this.state.data.selections.rotation" t-as="option" t-key="option[0]">
+                                    <option t-att-value="option[0]" t-att-selected="option[0] === el.rotation" t-out="option[1]"/>
+                                </t>
+                            </select>
+
+                            <t t-if="this.isText(el)">
+                                <div class="o_axb_section">Text</div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6"><label class="o_axb_label">Size (pt)</label><input class="form-control form-control-sm" name="font_size" type="number" step="0.5" min="1" t-att-value="el.font_size" t-on-change="(ev) => this.onNumber('font_size', ev)"/></div>
+                                    <div class="col-6"><label class="o_axb_label">Color</label><input class="form-control form-control-sm form-control-color w-100" name="color" type="color" t-att-value="el.color or '#000000'" t-on-change="(ev) => this.onInput('color', ev)"/></div>
+                                    <div class="col-6">
+                                        <label class="o_axb_label">Align</label>
+                                        <select class="form-select form-select-sm" name="align" t-on-change="(ev) => this.onInput('align', ev)">
+                                            <t t-foreach="this.state.data.selections.align" t-as="option" t-key="option[0]">
+                                                <option t-att-value="option[0]" t-att-selected="option[0] === el.align" t-out="option[1]"/>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="o_axb_label">Vertical</label>
+                                        <select class="form-select form-select-sm" name="valign" t-on-change="(ev) => this.onInput('valign', ev)">
+                                            <t t-foreach="this.state.data.selections.valign" t-as="option" t-key="option[0]">
+                                                <option t-att-value="option[0]" t-att-selected="option[0] === el.valign" t-out="option[1]"/>
+                                            </t>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-3 mb-2">
+                                    <div class="form-check"><input class="form-check-input" type="checkbox" name="bold" t-att-checked="el.bold" t-on-change="(ev) => this.onCheck('bold', ev)"/><label class="form-check-label">Bold</label></div>
+                                    <div class="form-check"><input class="form-check-input" type="checkbox" name="italic" t-att-checked="el.italic" t-on-change="(ev) => this.onCheck('italic', ev)"/><label class="form-check-label">Italic</label></div>
+                                    <div class="form-check"><input class="form-check-input" type="checkbox" name="uppercase" t-att-checked="el.uppercase" t-on-change="(ev) => this.onCheck('uppercase', ev)"/><label class="form-check-label">Capitals</label></div>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="o_axb_section">Look</div>
+                                <label class="o_axb_label">Color</label>
+                                <input class="form-control form-control-sm form-control-color w-100 mb-2" name="color" type="color" t-att-value="el.color or '#000000'" t-on-change="(ev) => this.onInput('color', ev)"/>
+                            </t>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6" t-if="el.kind !== 'line'"><label class="o_axb_label">Border (mm)</label><input class="form-control form-control-sm" name="border_width" type="number" step="0.1" min="0" t-att-value="el.border_width" t-on-change="(ev) => this.onNumber('border_width', ev)"/></div>
+                                <div class="col-6">
+                                    <label class="o_axb_label" t-if="el.kind === 'line'">Line color</label>
+                                    <label class="o_axb_label" t-else="">Background</label>
+                                    <input class="form-control form-control-sm" name="background" placeholder="#fef3c7" t-att-value="el.background" t-on-change="(ev) => this.onInput('background', ev)"/>
+                                </div>
+                            </div>
+
+                            <div class="o_axb_section">Visibility</div>
+                            <div class="form-check mb-1"><input class="form-check-input" type="checkbox" name="hide_if_empty" t-att-checked="el.hide_if_empty" t-on-change="(ev) => this.onCheck('hide_if_empty', ev)"/><label class="form-check-label">Hide when empty</label></div>
+                            <label class="o_axb_label">Print only if this field is set</label>
+                            <input class="form-control form-control-sm" name="condition_path" placeholder="barcode" t-att-value="el.condition_path" t-on-change="(ev) => this.onInput('condition_path', ev)"/>
+                        </t>
+                        <hr/>
+                        <div class="o_axb_section">Elements</div>
+                        <div class="list-group list-group-flush o_axb_layers">
+                            <t t-foreach="this.state.elements" t-as="layer" t-key="layer.key">
+                                <a href="#" class="list-group-item list-group-item-action py-1 px-2 small"
+                                   t-att-class="layer.key === this.state.selected ? 'active' : ''"
+                                   t-on-click.prevent="() => this.selectElement(layer)">
+                                    <span class="text-muted me-1" t-out="this.kindLabel(layer.kind)"/>
+                                    <t t-out="this.elementTitle(layer)"/>
+                                </a>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
