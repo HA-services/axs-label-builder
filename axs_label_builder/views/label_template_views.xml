@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_label_element_form" model="ir.ui.view">
+        <field name="name">axb.label.element.form</field>
+        <field name="model">axb.label.element</field>
+        <field name="arch" type="xml">
+            <form string="Label Element">
+                <sheet>
+                    <field name="label_type" invisible="1"/>
+                    <group>
+                        <group string="Content">
+                            <field name="kind"/>
+                            <field name="name" placeholder="For example Product name"/>
+                            <field name="field_path" placeholder="name, default_code, categ_id.name" attrs="{'invisible': [('kind', 'not in', ['field', 'barcode', 'qr', 'image', 'address'])], 'required': [('kind', 'in', ['field', 'image'])]}"/>
+                            <field name="text" placeholder="Ref. {{ default_code }}" attrs="{'invisible': [('kind', 'not in', ['text', 'barcode', 'qr'])], 'required': [('kind', '=', 'text')]}"/>
+                            <field name="prefix" attrs="{'invisible': [('kind', 'not in', ['field', 'text', 'price', 'date'])]}"/>
+                            <field name="suffix" attrs="{'invisible': [('kind', 'not in', ['field', 'text', 'price', 'date'])]}"/>
+                            <field name="price_type" attrs="{'invisible': [('kind', '!=', 'price')]}"/>
+                            <field name="show_currency" attrs="{'invisible': [('kind', '!=', 'price')]}"/>
+                            <field name="barcode_type" attrs="{'invisible': [('kind', '!=', 'barcode')]}"/>
+                            <field name="barcode_text" attrs="{'invisible': [('kind', '!=', 'barcode')]}"/>
+                        </group>
+                        <group string="Position and Size">
+                            <field name="pos_x"/>
+                            <field name="pos_y"/>
+                            <field name="width"/>
+                            <field name="height"/>
+                            <field name="rotation"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group string="Style">
+                            <field name="font_size" attrs="{'invisible': [('kind', 'not in', ['field', 'text', 'price', 'address', 'date'])]}"/>
+                            <field name="bold" attrs="{'invisible': [('kind', 'not in', ['field', 'text', 'price', 'address', 'date'])]}"/>
+                            <field name="italic" attrs="{'invisible': [('kind', 'not in', ['field', 'text', 'price', 'address', 'date'])]}"/>
+                            <field name="uppercase" attrs="{'invisible': [('kind', 'not in', ['field', 'text', 'price', 'address', 'date'])]}"/>
+                            <field name="align" attrs="{'invisible': [('kind', 'not in', ['field', 'text', 'price', 'address', 'date'])]}"/>
+                            <field name="valign" attrs="{'invisible': [('kind', 'not in', ['field', 'text', 'price', 'address', 'date'])]}"/>
+                            <field name="color"/>
+                            <field name="background"/>
+                            <field name="border_width" attrs="{'invisible': [('kind', '=', 'line')]}"/>
+                        </group>
+                        <group string="Visibility">
+                            <field name="hide_if_empty"/>
+                            <field name="condition_path" placeholder="barcode"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_label_element_list" model="ir.ui.view">
+        <field name="name">axb.label.element.list</field>
+        <field name="model">axb.label.element</field>
+        <field name="arch" type="xml">
+            <tree string="Elements">
+                <field name="sequence" widget="handle"/>
+                <field name="kind"/>
+                <field name="name"/>
+                <field name="field_path"/>
+                <field name="text"/>
+                <field name="pos_x"/>
+                <field name="pos_y"/>
+                <field name="width"/>
+                <field name="height"/>
+                <field name="font_size" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_label_template_form" model="ir.ui.view">
+        <field name="name">axb.label.template.form</field>
+        <field name="model">axb.label.template</field>
+        <field name="arch" type="xml">
+            <form string="Label Template">
+                <header>
+                    <button name="action_open_designer" type="object" string="Open Designer" class="btn-primary"
+                            groups="axs_label_builder.group_label_manager" attrs="{'invisible': [('id', '=', False)]}"/>
+                    <button name="action_export_xml" type="object" string="Export"
+                            groups="axs_label_builder.group_label_manager" attrs="{'invisible': [('id', '=', False)]}"/>
+                </header>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="model_name" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '!=', False)]}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="For example Shelf price 52 x 30 mm"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="label_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="description" placeholder="Label stock reference"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="labels_per_page"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sheet" name="sheet">
+                            <group>
+                                <group string="Paper">
+                                    <field name="paper"/>
+                                    <field name="page_width" attrs="{'invisible': [('paper', '!=', 'custom')]}"/>
+                                    <field name="page_height" attrs="{'invisible': [('paper', '!=', 'custom')]}"/>
+                                    <field name="label_width"/>
+                                    <field name="label_height"/>
+                                </group>
+                                <group string="Grid" attrs="{'invisible': [('paper', '=', 'label')]}">
+                                    <field name="cols"/>
+                                    <field name="rows"/>
+                                    <field name="margin_top"/>
+                                    <field name="margin_left"/>
+                                    <field name="gap_x"/>
+                                    <field name="gap_y"/>
+                                </group>
+                                <group string="Look">
+                                    <field name="font_family"/>
+                                    <field name="background" placeholder="#ffffff"/>
+                                    <field name="label_border"/>
+                                    <field name="sequence"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Elements" name="elements">
+                            <field name="element_ids" context="{'default_template_id': id}"/>
+                        </page>
+                        <page string="Preview" name="preview">
+                            <p class="text-muted">
+                                One label with the preview product or contact chosen in Settings, or sample data.
+                                Save the template to refresh the preview of new elements.
+                            </p>
+                            <field name="preview_html" readonly="1" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_label_template_list" model="ir.ui.view">
+        <field name="name">axb.label.template.list</field>
+        <field name="model">axb.label.template</field>
+        <field name="arch" type="xml">
+            <tree string="Label Templates">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="label_type"/>
+                <field name="description"/>
+                <field name="label_width"/>
+                <field name="label_height"/>
+                <field name="labels_per_page"/>
+                <field name="element_count" string="Elements"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_label_template_search" model="ir.ui.view">
+        <field name="name">axb.label.template.search</field>
+        <field name="model">axb.label.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="description"/>
+                <filter name="product" string="Product Labels" domain="[('label_type', '=', 'product')]"/>
+                <filter name="partner" string="Contact Labels" domain="[('label_type', '=', 'partner')]"/>
+                <separator/>
+                <filter name="roll" string="Label Rolls" domain="[('paper', '=', 'label')]"/>
+                <filter name="sheets" string="Sheets" domain="[('paper', '!=', 'label')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_type" string="Label Type" context="{'group_by': 'label_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_label_template" model="ir.actions.act_window">
+        <field name="name">Label Templates</field>
+        <field name="res_model">axb.label.template</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a label template</p>
+            <p>Set the label size and sheet, then place fields, prices, barcodes and images in the designer.</p>
+        </field>
+    </record>
+</odoo>

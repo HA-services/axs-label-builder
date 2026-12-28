@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.axb.labels</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="96"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('settings')]" position="inside">
+                <div class="app_settings_block" data-string="Labels" string="Labels" data-key="axs_label_builder"
+                     groups="axs_label_builder.group_label_manager">
+                    <h2>Printing</h2>
+                    <div class="row mt16 o_settings_container" name="axb_printing">
+                        <div class="col-12 col-lg-6 o_setting_box" id="axb_replace_wizard">
+                            <div class="o_setting_left_pane">
+                                <field name="axb_replace_wizard"/>
+                            </div>
+                            <div class="o_setting_right_pane">
+                                <label for="axb_replace_wizard"/>
+                                <div class="text-muted">The Print Labels button of products opens the Label Builder.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box" id="axb_default_pricelist">
+                            <div class="o_setting_right_pane">
+                                <label for="axb_default_pricelist_id"/>
+                                <div class="text-muted">Proposed when printing product labels. Empty: the sales price.</div>
+                                <div class="content-group mt-2"><field name="axb_default_pricelist_id"/></div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box" id="axb_templates">
+                            <div class="o_setting_right_pane">
+                                <span class="o_form_label">Label Templates</span>
+                                <div class="text-muted">Create and design label templates.</div>
+                                <div class="content-group mt-2">
+                                    <button name="action_axb_templates" type="object" string="Label Templates"
+                                            icon="fa-arrow-right" class="btn-link"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <h2>Preview Data</h2>
+                    <div class="row mt16 o_settings_container" name="axb_preview">
+                        <div class="col-12 col-lg-6 o_setting_box" id="axb_preview_product">
+                            <div class="o_setting_right_pane">
+                                <label for="axb_preview_product_id"/>
+                                <div class="text-muted">Shown in template previews and the designer. A product with a barcode and a price is best.</div>
+                                <div class="content-group mt-2"><field name="axb_preview_product_id"/></div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box" id="axb_preview_partner">
+                            <div class="o_setting_right_pane">
+                                <label for="axb_preview_partner_id"/>
+                                <div class="text-muted">Shown in previews of contact labels.</div>
+                                <div class="content-group mt-2"><field name="axb_preview_partner_id"/></div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box" id="axb_preview_pricelists">
+                            <div class="o_setting_right_pane">
+                                <span class="o_form_label">Preview Pricelists</span>
+                                <div class="text-muted">Prices and promotion prices shown in previews.</div>
+                                <div class="content-group">
+                                    <div class="row mt8">
+                                        <label for="axb_preview_pricelist_id" class="col-lg-4 o_light_label"/>
+                                        <field name="axb_preview_pricelist_id"/>
+                                    </div>
+                                    <div class="row">
+                                        <label for="axb_preview_promo_pricelist_id" string="Promotion" class="col-lg-4 o_light_label"/>
+                                        <field name="axb_preview_promo_pricelist_id"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_label_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'axs_label_builder', 'bin_size': False}</field>
+    </record>
+</odoo>
